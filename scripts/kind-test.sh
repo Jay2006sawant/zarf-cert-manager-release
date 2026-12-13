@@ -17,7 +17,15 @@ mkdir bad && zstd -d -c "$PKG" | tar -xf - -C bad && (cd bad && sed -i '0,/name:
 run_expect fail "deploy TAMPERED package with --verify=always" "$ZARF" package deploy "$W/tampered.tar.zst" --verify=always --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" --confirm
 run_expect fail "namespace cert-manager must not exist yet" kubectl get ns cert-manager
 
-TAIL=60 run_expect pass "deploy GOOD package with --verify=always" "$ZARF" package deploy "$PKG" --verify=always --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" --confirm
+TAIL=12 run_expect pass "deploy GOOD package with --verify=always" "$ZARF" package deploy "$PKG" --verify=always --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" --timeout 4m --confirm
+
+# diagnostics: why a pod cannot pull, and what the in-cluster registry actually holds
+run_expect pass "pod events" bash -c "kubectl -n cert-manager describe pods | grep -iE 'Failed|Back-off|Pulling|not found|manifest' | sort -u | head -12"
+creds=$("$ZARF" tools get-creds registry 2>/dev/null | tail -n1)
+echo "=== registry catalog (credentials not printed)"
+PASS=$(kubectl -n zarf get secret private-registry -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | jq -r '.auths | to_entries[0].value.auth' | base64 -d | cut -d: -f2-)
+docker exec cm-control-plane curl -s -u "zarf-pull:$PASS" http://127.0.0.1:31999/v2/_catalog | head -c 600; echo
+for n in cert-manager-controller cert-manager-webhook; do echo "--- tags of jetstack/$n"; docker exec cm-control-plane curl -s -u "zarf-pull:$PASS" "http://127.0.0.1:31999/v2/jetstack/$n/tags/list" | head -c 400; echo; done
 run_expect pass "wait for deployments" kubectl -n cert-manager wait --for=condition=Available deployment --all --timeout=300s
 run_expect pass "pods" kubectl -n cert-manager get pods -o wide
 run_expect pass "images the pods actually run (rewritten by the Zarf agent)" kubectl -n cert-manager get pods -o jsonpath='{range .items[*]}{.metadata.name}{"  "}{.spec.containers[0].image}{"\n"}{end}'
