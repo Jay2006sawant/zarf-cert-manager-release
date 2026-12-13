@@ -140,8 +140,75 @@ jobs:
           name: log-kind
           path: kind.log
 
+  airgap:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: ${{ env.ZARF_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-package
+          path: pkg-in
+      - name: Tools
+        run: which zstd || sudo apt-get install -y zstd
+      - name: Air-gap test on kind
+        run: |
+          set -o pipefail
+          PKG=$(ls pkg-in/zarf-package-*.tar.zst | head -n1) ZARF=$(which zarf) scripts/airgap-test.sh 2>&1 | tee airgap.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-airgap
+          path: airgap.log
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: ${{ env.ZARF_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-package
+          path: pkg-in
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish, pull back and verify
+        run: |
+          set +e
+          REF=oci://ghcr.io/jay2006sawant/zarf-cert-manager-release/packages
+          zarf package publish pkg-in/zarf-package-*.tar.zst "$REF" 2>&1 | tee publish.log; p=${PIPESTATUS[0]}
+          echo "publish exit=$p" | tee -a publish.log
+          mkdir -p pulled && cd pulled
+          zarf package pull "$REF/cert-manager:${VERSION}" 2>&1 | tee -a ../publish.log; l=${PIPESTATUS[0]}
+          echo "pull exit=$l" | tee -a ../publish.log
+          zarf package verify zarf-package-*.tar.zst --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" 2>&1 | tee -a ../publish.log; v=${PIPESTATUS[0]}
+          echo "verify pulled package exit=$v" | tee -a ../publish.log
+          [ "$p" = 0 ] && [ "$l" = 0 ] && [ "$v" = 0 ]
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-publish
+          path: publish.log
+
   report:
-    needs: [upstream, build-sign, verify, kind]
+    needs: [upstream, build-sign, verify, kind, airgap, publish]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -167,7 +234,7 @@ jobs:
           d=logs/release/${{ github.run_id }}
           mkdir -p "$d"; cp logs-in/*.log "$d"/ 2>/dev/null || true
           cp evidence-in/evidence.json "$d"/ 2>/dev/null || true
-          printf 'upstream=%s build-sign=%s verify=%s kind=%s\n' "${{ needs.upstream.result }}" "${{ needs.build-sign.result }}" "${{ needs.verify.result }}" "${{ needs.kind.result }}" > "$d/job-results.txt"
+          printf 'upstream=%s build-sign=%s verify=%s kind=%s airgap=%s publish=%s\n' "${{ needs.upstream.result }}" "${{ needs.build-sign.result }}" "${{ needs.verify.result }}" "${{ needs.kind.result }}" "${{ needs.airgap.result }}" "${{ needs.publish.result }}" > "$d/job-results.txt"
           git config user.name "Jay2006sawant"; git config user.email "jay242902@gmail.com"
           git add logs; git commit -s -m "Add release run ${{ github.run_id }} logs" || exit 0
           git pull --rebase origin main && git push origin HEAD:main

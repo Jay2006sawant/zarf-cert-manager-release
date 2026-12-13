@@ -21,7 +21,6 @@ TAIL=12 run_expect pass "deploy GOOD package with --verify=always" "$ZARF" packa
 
 # diagnostics: why a pod cannot pull, and what the in-cluster registry actually holds
 run_expect pass "pod events" bash -c "kubectl -n cert-manager describe pods | grep -iE 'Failed|Back-off|Pulling|not found|manifest' | sort -u | head -12"
-creds=$("$ZARF" tools get-creds registry 2>/dev/null | tail -n1)
 echo "=== registry catalog (credentials not printed)"
 PASS=$(kubectl -n zarf get secret private-registry -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | jq -r '.auths | to_entries[0].value.auth' | base64 -d | cut -d: -f2-)
 docker exec cm-control-plane curl -s -u "zarf-pull:$PASS" http://127.0.0.1:31999/v2/_catalog | head -c 600; echo
@@ -51,4 +50,11 @@ echo "=== apply issuer and certificate"; cat apply.out | strip | tail -5
 run_expect pass "certificate becomes Ready" kubectl wait --for=condition=Ready certificate/demo --timeout=120s
 run_expect pass "certificate" kubectl get certificate demo -o wide
 run_expect pass "issued secret exists" kubectl get secret demo-tls
+
+# SBOMs are created with the package; check they can be read back, then remove the package and check the workloads are gone
+rm -rf sbom && TAIL=8 run_expect pass "inspect sbom" "$ZARF" package inspect sbom "$PKG" --output ./sbom
+echo "sbom files: $(find sbom -type f | wc -l)"
+run_expect pass "zarf package list" "$ZARF" package list
+run_expect pass "zarf package remove" "$ZARF" package remove cert-manager --confirm
+run_expect pass "no deployments left in cert-manager namespace" bash -c "test -z \"\$(kubectl -n cert-manager get deploy -o name 2>/dev/null)\""
 finish
