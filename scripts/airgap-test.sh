@@ -8,7 +8,7 @@ set -uo pipefail
 : "${PKG:?}" "${ZARF:?}" "${IDENTITY:?}"
 ISSUER=https://token.actions.githubusercontent.com
 RE_INIT='^https://github.com/zarf-dev/zarf/\.github/workflows/publish-v1beta1-init-package\.yml@.*$'
-ROOT=$(pwd); W="$ROOT/work-air"; rm -rf "$W"; mkdir -p "$W/kit"; cd "$W/kit"
+PKG="$(realpath "$PKG")"; ROOT=$(pwd); W="$ROOT/work-air"; rm -rf "$W"; mkdir -p "$W/kit"; cd "$W/kit"
 
 echo "##### PHASE 1: online preparation"
 "$ZARF" version
@@ -38,7 +38,7 @@ run_expect pass "PROOF: zarf user still reaches the cluster API" "$W/as_air" "./
 echo; echo "##### PHASE 3: no network, local files only"
 run_expect pass "verify init package (identity pinned)" "$W/as_air" "./zarf package verify ./$INIT --certificate-identity-regexp '$RE_INIT' --certificate-oidc-issuer $ISSUER"
 TAIL=30 run_expect pass "zarf init from local file, --verify=always" "$W/as_air" "./zarf init ./$INIT --verify=always --certificate-identity-regexp '$RE_INIT' --certificate-oidc-issuer $ISSUER --confirm"
-run_expect fail "deploy TAMPERED package (expect refusal)" "$W/as_air" "./zarf package deploy ./tampered-$P --verify=always --certificate-identity '$IDENTITY' --certificate-oidc-issuer $ISSUER --confirm"
+run_refused "signature verification failed" "deploy TAMPERED package" "$W/as_air" "./zarf package deploy ./tampered-$P --verify=always --certificate-identity '$IDENTITY' --certificate-oidc-issuer $ISSUER --confirm"
 run_expect pass "deploy GOOD package, --verify=always" "$W/as_air" "./zarf package deploy ./$P --verify=always --certificate-identity '$IDENTITY' --certificate-oidc-issuer $ISSUER --timeout 6m --confirm"
 run_expect pass "wait for deployments" "$W/as_air" "./zarf tools kubectl -n cert-manager wait --for=condition=Available deployment --all --timeout=300s"
 cat > "$W/kit/issue.yaml" <<'Y'

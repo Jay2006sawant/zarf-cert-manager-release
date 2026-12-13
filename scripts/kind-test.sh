@@ -14,7 +14,7 @@ run_expect pass "init the cluster, init package verified" "$ZARF" init oci://ghc
 
 # tampered copy: change zarf.yaml inside the package and try to deploy it
 mkdir bad && zstd -d -c "$PKG" | tar -xf - -C bad && (cd bad && sed -i '0,/name: cert-manager/s//name: cert-manager-x/' zarf.yaml && tar -cf - . | zstd -q -o "$W/tampered.tar.zst")
-run_expect fail "deploy TAMPERED package with --verify=always" "$ZARF" package deploy "$W/tampered.tar.zst" --verify=always --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" --confirm
+run_refused "signature verification failed" "deploy TAMPERED package with --verify=always" "$ZARF" package deploy "$W/tampered.tar.zst" --verify=always --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" --confirm
 run_expect fail "namespace cert-manager must not exist yet" kubectl get ns cert-manager
 
 TAIL=12 run_expect pass "deploy GOOD package with --verify=always" "$ZARF" package deploy "$PKG" --verify=always --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" --timeout 4m --confirm
