@@ -1,0 +1,19 @@
+apiVersion: zarf.dev/v1beta1
+kind: ZarfPackageConfig
+metadata:
+  name: cert-manager
+  description: cert-manager, with the chart and images verified against upstream's signatures at build time
+  version: __VERSION__
+components:
+  - name: cert-manager
+    charts:
+      - name: cert-manager
+        namespace: cert-manager
+        local:
+          path: cert-manager-__VERSION__.tgz
+        valuesFiles:
+          - path: values.yaml
+    images:
+__IMAGES__
+attachments:
+  upstream-evidence: evidence.json

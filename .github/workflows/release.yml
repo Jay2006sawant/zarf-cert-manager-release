@@ -1,0 +1,173 @@
+name: release
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'pkg/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions: {}
+env:
+  VERSION: v1.21.3
+  ZARF_VERSION: v1.1.0
+  ISSUER: https://token.actions.githubusercontent.com
+  IDENTITY: https://github.com/Jay2006sawant/zarf-cert-manager-release/.github/workflows/release.yml@refs/heads/main
+
+jobs:
+  upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: ${{ env.ZARF_VERSION }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Verify upstream
+        run: |
+          set -o pipefail
+          scripts/upstream.sh 2>&1 | tee upstream.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-upstream
+          path: upstream.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: upstream-out
+          path: |
+            out/evidence.json
+            out/images.json
+            out/cert-manager-*.tgz
+
+  build-sign:
+    needs: upstream
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write   # keyless signing only; no other job gets this
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: ${{ env.ZARF_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: upstream-out
+          path: out
+      - name: Prepare package definition from verified results
+        run: |
+          set -o pipefail
+          scripts/prepare.sh 2>&1 | tee build.log
+      - name: Create package
+        run: |
+          set -o pipefail
+          zarf package create build/pkg --confirm --output build 2>&1 | tee -a build.log
+      - name: Sign keyless
+        run: |
+          set -o pipefail
+          mkdir -p signed
+          zarf package sign build/zarf-package-*.tar.zst --keyless --confirm --output ./signed 2>&1 | tee -a build.log
+          ls -l signed | tee -a build.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: signed-package
+          path: signed/*.tar.zst
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-build-sign
+          path: build.log
+
+  verify:
+    needs: build-sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read     # consumer view: no id-token, no secrets
+    steps:
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: ${{ env.ZARF_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-package
+          path: pkg-in
+      - name: Verify with the pinned identity (expect pass), then a wrong one (expect fail)
+        run: |
+          zarf package verify pkg-in/zarf-package-*.tar.zst --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" 2>&1 | tee verify.log; p=${PIPESTATUS[0]}
+          echo "pinned identity exit=$p" | tee -a verify.log
+          zarf package verify pkg-in/zarf-package-*.tar.zst --certificate-identity "https://github.com/someone-else/other/.github/workflows/release.yml@refs/heads/main" --certificate-oidc-issuer "$ISSUER" 2>&1 | tee -a verify.log; w=${PIPESTATUS[0]}
+          echo "wrong identity exit=$w" | tee -a verify.log
+          [ "$p" = 0 ] && [ "$w" != 0 ]
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-verify
+          path: verify.log
+
+  kind:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zarf-dev/setup-zarf@10e539efed02f75ec39eb8823e22a5c795f492ae # v1.0.1
+        with:
+          version: ${{ env.ZARF_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-package
+          path: pkg-in
+      - name: Tools
+        run: which zstd || sudo apt-get install -y zstd
+      - name: Consumer test on kind
+        run: |
+          set -o pipefail
+          PKG=$(ls pkg-in/zarf-package-*.tar.zst | head -n1) ZARF=$(which zarf) scripts/kind-test.sh 2>&1 | tee kind.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: log-kind
+          path: kind.log
+
+  report:
+    needs: [upstream, build-sign, verify, kind]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # only to commit logs back
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: log-*
+          path: logs-in
+          merge-multiple: true
+        continue-on-error: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: upstream-out
+          path: evidence-in
+        continue-on-error: true
+      - name: Commit logs
+        run: |
+          d=logs/release/${{ github.run_id }}
+          mkdir -p "$d"; cp logs-in/*.log "$d"/ 2>/dev/null || true
+          cp evidence-in/evidence.json "$d"/ 2>/dev/null || true
+          printf 'upstream=%s build-sign=%s verify=%s kind=%s\n' "${{ needs.upstream.result }}" "${{ needs.build-sign.result }}" "${{ needs.verify.result }}" "${{ needs.kind.result }}" > "$d/job-results.txt"
+          git config user.name "Jay2006sawant"; git config user.email "jay242902@gmail.com"
+          git add logs; git commit -s -m "Add release run ${{ github.run_id }} logs" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
