@@ -1,0 +1,66 @@
+--- re-check that each tag still resolves to the verified digest
+ok quay.io/jetstack/cert-manager-controller:v1.21.3 sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc
+ok quay.io/jetstack/cert-manager-webhook:v1.21.3 sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458
+ok quay.io/jetstack/cert-manager-cainjector:v1.21.3 sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f
+ok quay.io/jetstack/cert-manager-acmesolver:v1.21.3 sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7
+ok quay.io/jetstack/cert-manager-startupapicheck:v1.21.3 sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1
+apiVersion: zarf.dev/v1beta1
+kind: ZarfPackageConfig
+metadata:
+  name: cert-manager
+  description: cert-manager, with the chart and images verified against upstream's signatures at build time
+  version: v1.21.3
+components:
+  - name: cert-manager
+    charts:
+      - name: cert-manager
+        namespace: cert-manager
+        local:
+          path: cert-manager-v1.21.3.tgz
+        valuesFiles:
+          - path: values.yaml
+    images:
+      - name: quay.io/jetstack/cert-manager-controller:v1.21.3
+      - name: quay.io/jetstack/cert-manager-webhook:v1.21.3
+      - name: quay.io/jetstack/cert-manager-cainjector:v1.21.3
+      - name: quay.io/jetstack/cert-manager-acmesolver:v1.21.3
+      - name: quay.io/jetstack/cert-manager-startupapicheck:v1.21.3
+attachments:
+  upstream-evidence: evidence.json
+[90m2026-12-13 10:19:03[0m [32mINF[0m [1massembling package[0m [36mpath=[0mbuild/pkg
+[90m2026-12-13 10:19:03[0m [32mINF[0m [1mpackaging local Helm chart[0m [36mname=[0mcert-manager [36msource=[0mbuild/pkg/cert-manager-v1.21.3.tgz
+[90m2026-12-13 10:19:03[0m [32mINF[0m [1mfetching info for images[0m [36mcount=[0m5 [36mdestination=[0m/tmp/zarf-3345980140/images
+[90m2026-12-13 10:19:04[0m [32mINF[0m [1mpulling images[0m [36mcount=[0m5
+[90m2026-12-13 10:19:04[0m [32mINF[0m [1msaving image[0m [36mname=[0mquay.io/jetstack/cert-manager-acmesolver:v1.21.3 [36msize=[0m6.67 MBs [36mcount=[0m1/5
+[90m2026-12-13 10:19:04[0m [32mINF[0m [1msaving image[0m [36mname=[0mquay.io/jetstack/cert-manager-webhook:v1.21.3 [36msize=[0m19.92 MBs [36mcount=[0m2/5
+[90m2026-12-13 10:19:05[0m [32mINF[0m [1msaving image[0m [36mname=[0mquay.io/jetstack/cert-manager-startupapicheck:v1.21.3 [36msize=[0m11.60 MBs [36mcount=[0m3/5
+[90m2026-12-13 10:19:06[0m [32mINF[0m [1msaving image[0m [36mname=[0mquay.io/jetstack/cert-manager-controller:v1.21.3 [36msize=[0m24.99 MBs [36mcount=[0m4/5
+[90m2026-12-13 10:19:07[0m [32mINF[0m [1msaving image[0m [36mname=[0mquay.io/jetstack/cert-manager-cainjector:v1.21.3 [36msize=[0m12.49 MBs [36mcount=[0m5/5
+[90m2026-12-13 10:19:07[0m [32mINF[0m [1mdone pulling images[0m [36mcount=[0m5 [36mduration=[0m4.4s
+[90m2026-12-13 10:19:07[0m [32mINF[0m [1mcomposed components successfully[0m
+[90m2026-12-13 10:19:07[0m [32mINF[0m [1mgenerating SBOM[0m
+[90m2026-12-13 10:19:07[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-acmesolver:v1.21.3 [36mcount=[0m1/5
+[90m2026-12-13 10:19:09[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-webhook:v1.21.3 [36mcount=[0m2/5
+[90m2026-12-13 10:19:11[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-startupapicheck:v1.21.3 [36mcount=[0m3/5
+[90m2026-12-13 10:19:12[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-controller:v1.21.3 [36mcount=[0m4/5
+[90m2026-12-13 10:19:14[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-cainjector:v1.21.3 [36mcount=[0m5/5
+[90m2026-12-13 10:19:16[0m [32mINF[0m [1mwriting package to disk[0m [36mpath=[0mbuild/zarf-package-cert-manager-amd64-v1.21.3.tar.zst
+[90m2026-12-13 10:19:17[0m [32mINF[0m [1msigning package via Sigstore keyless flow[0m
+
+	The sigstore service, hosted by sigstore a Series of LF Projects, LLC, is provided pursuant to the Hosted Project Tools Terms of Use, available at https://lfprojects.org/policies/hosted-project-tools-terms-of-use/.
+	Note that if your submission includes personal data associated with this signed artifact, it will be part of an immutable record.
+	This may include the email address associated with the account with which you authenticate your contractual Agreement.
+	This information will be used for signing this artifact and will be stored in public transparency logs and cannot be removed later, and is subject to the Immutable Record notice at https://lfprojects.org/policies/hosted-project-tools-immutable-records/.
+
+By typing 'y', you attest that (1) you are not submitting the personal data of any other person; and (2) you understand and agree to the statement and the Agreement terms at the URLs listed above.
+Generating ephemeral keys...
+Using payload from: /tmp/zarf-3761586947/zarf.yaml
+Signing artifact...
+Wrote bundle to file /tmp/zarf-3761586947/zarf.bundle.sig
+[90m2026-12-13 10:19:18[0m [32mINF[0m [1mkeyless signed package[0m [36midentity=[0mhttps://github.com/Jay2006sawant/zarf-cert-manager-release/.github/workflows/release.yml@refs/heads/main [36missuer=[0mhttps://token.actions.githubusercontent.com
+[90m2026-12-13 10:19:18[0m [32mINF[0m [1mpackage signed successfully[0m
+[90m2026-12-13 10:19:18[0m [32mINF[0m [1marchiving signed package to local directory[0m [36mdirectory=[0m./signed
+[90m2026-12-13 10:19:18[0m [32mINF[0m [1mwriting package to disk[0m [36mpath=[0msigned/zarf-package-cert-manager-amd64-v1.21.3.tar.zst
+[90m2026-12-13 10:19:18[0m [32mINF[0m [1mpackage signed successfully[0m [36mpath=[0msigned/zarf-package-cert-manager-amd64-v1.21.3.tar.zst
+total 70724
+-rw-r--r-- 1 runner runner 72418151 Dec 13 10:19 zarf-package-cert-manager-amd64-v1.21.3.tar.zst

@@ -1,0 +1,9 @@
+[90m2026-12-13 10:19:31[0m [32mINF[0m [1mverifying package[0m [36msource=[0mpkg-in/zarf-package-cert-manager-amd64-v1.21.3.tar.zst
+Verified OK
+[90m2026-12-13 10:19:31[0m [32mINF[0m [1mchecksum verification[0m [36mstatus=[0mPASSED
+[90m2026-12-13 10:19:31[0m [32mINF[0m [1msignature verification[0m [36mstatus=[0mPASSED
+[90m2026-12-13 10:19:31[0m [32mINF[0m [1mverification complete[0m [36mstatus=[0mSUCCESS
+pinned identity exit=0
+[90m2026-12-13 10:19:32[0m [32mINF[0m [1mverifying package[0m [36msource=[0mpkg-in/zarf-package-cert-manager-amd64-v1.21.3.tar.zst
+[90m2026-12-13 10:19:32[0m [31mERR[0m [1mpackage verification failed: signature verification failed: failed to verify certificate identity: no matching CertificateIdentity found, last error: expected SAN value "https://github.com/someone-else/other/.github/workflows/release.yml@refs/heads/main", got "https://github.com/Jay2006sawant/zarf-cert-manager-release/.github/workflows/release.yml@refs/heads/main"[0m
+wrong identity exit=1

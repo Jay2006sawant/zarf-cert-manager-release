@@ -1,0 +1,136 @@
+--- tools
+v1.1.0
+kind v0.33.0 go1.26.7 linux/amd64
+Client Version: v1.37.3
+=== create kind cluster (expect pass)
+Creating cluster "cm" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-cm"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-cm
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+exit=0
+=== init the cluster, init package verified (expect pass)
+  files:
+  - k3s/k3s-values.yaml
+  - registry/registry-values.yaml
+  - agent/agent-values.yaml
+  - git-server/git-server-values.yaml
+attachments:
+  migration: MIGRATION.md
+  zarf.cli.openvex.json: ../../../.vex/zarf.cli.openvex.json
+2026-12-13 10:20:21 INF documentation available for this package - use 'zarf package inspect documentation' to view
+2026-12-13 10:20:21 INF starting deploy package=init
+2026-12-13 10:20:21 INF deploying component name=zarf-injector
+2026-12-13 10:20:21 INF copying files count=1
+2026-12-13 10:20:21 INF loading file name={{ .Runtime.TempDir }}/zarf-injector
+2026-12-13 10:20:21 INF waiting for cluster connection
+2026-12-13 10:20:24 INF creating Zarf injector resources
+2026-12-13 10:20:25 INF adding archived binary configmaps of registry image to the cluster
+2026-12-13 10:20:38 INF deploying component name=zarf-seed-registry
+2026-12-13 10:20:38 INF processing Helm chart name=docker-registry source=Zarf-generated
+2026-12-13 10:20:38 INF performing Helm install chart=docker-registry
+2026-12-13 10:20:49 INF running health checks chart=docker-registry
+2026-12-13 10:20:56 INF deploying component name=zarf-registry
+2026-12-13 10:20:56 INF pushing image name=docker.io/library/registry:3.1.2 count=1/2
+2026-12-13 10:20:57 INF pushing image name=docker.io/alpine/socat:1.8.1.3 count=2/2
+2026-12-13 10:20:58 INF done pushing images count=2 duration=1.4s
+2026-12-13 10:20:58 INF processing Helm chart name=docker-registry source=Zarf-generated
+2026-12-13 10:20:58 INF performing Helm upgrade chart=docker-registry
+2026-12-13 10:21:00 INF running health checks chart=docker-registry
+2026-12-13 10:21:04 INF processing Helm chart name=raw-init-zarf-registry-registry-connect source=Zarf-generated
+2026-12-13 10:21:04 INF performing Helm install chart=raw-init-zarf-registry-registry-connect
+2026-12-13 10:21:04 INF running health checks chart=raw-init-zarf-registry-registry-connect
+2026-12-13 10:21:04 INF processing Helm chart name=raw-init-zarf-registry-kep-1755-registry-annotation source=Zarf-generated
+2026-12-13 10:21:04 INF performing Helm install chart=raw-init-zarf-registry-kep-1755-registry-annotation
+2026-12-13 10:21:04 INF running health checks chart=raw-init-zarf-registry-kep-1755-registry-annotation
+2026-12-13 10:21:05 INF deploying component name=zarf-agent
+2026-12-13 10:21:06 INF pushing image name=ghcr.io/zarf-dev/zarf/agent:v1.1.0 count=1/1
+2026-12-13 10:21:07 INF done pushing images count=1 duration=1.7s
+2026-12-13 10:21:07 INF processing Helm chart name=zarf-agent source=Zarf-generated
+2026-12-13 10:21:07 INF performing Helm install chart=zarf-agent
+2026-12-13 10:21:11 INF running health checks chart=zarf-agent
+2026-12-13 10:21:11 INF init complete. To get credentials for Zarf deployed services run `zarf tools get-creds`
+exit=0
+=== deploy TAMPERED package with --verify=always (expect fail)
+2026-12-13 10:21:12 ERR unable to load package: signature verification failed: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature
+exit=1
+=== namespace cert-manager must not exist yet (expect fail)
+Error from server (NotFound): namespaces "cert-manager" not found
+exit=1
+=== deploy GOOD package with --verify=always (expect pass)
+2026-12-13 10:21:12 INF starting deploy package=cert-manager
+2026-12-13 10:21:12 INF waiting for cluster connection
+2026-12-13 10:21:12 INF deploying component name=cert-manager
+2026-12-13 10:21:12 INF pushing image name=quay.io/jetstack/cert-manager-cainjector:v1.21.3 count=1/5
+2026-12-13 10:21:14 INF pushing image name=quay.io/jetstack/cert-manager-acmesolver:v1.21.3 count=2/5
+2026-12-13 10:21:16 INF pushing image name=quay.io/jetstack/cert-manager-startupapicheck:v1.21.3 count=3/5
+2026-12-13 10:21:18 INF pushing image name=quay.io/jetstack/cert-manager-controller:v1.21.3 count=4/5
+2026-12-13 10:21:22 INF pushing image name=quay.io/jetstack/cert-manager-webhook:v1.21.3 count=5/5
+2026-12-13 10:21:24 INF done pushing images count=5 duration=11.6s
+2026-12-13 10:21:24 INF processing Helm chart name=cert-manager source=Zarf-generated
+2026-12-13 10:21:24 INF performing Helm install chart=cert-manager
+2026-12-13 10:21:44 INF running health checks chart=cert-manager
+exit=0
+=== pod events (expect pass)
+
+exit=0
+=== registry catalog (credentials not printed)
+{"repositories":["alpine/socat","jetstack/cert-manager-acmesolver","jetstack/cert-manager-cainjector","jetstack/cert-manager-controller","jetstack/cert-manager-startupapicheck","jetstack/cert-manager-webhook","library/registry","zarf-dev/zarf/agent"]}
+
+--- tags of jetstack/cert-manager-controller
+{"name":"jetstack/cert-manager-controller","tags":["v1.21.3","v1.21.3-zarf-1554577349"]}
+
+--- tags of jetstack/cert-manager-webhook
+{"name":"jetstack/cert-manager-webhook","tags":["v1.21.3","v1.21.3-zarf-1456110539"]}
+
+=== wait for deployments (expect pass)
+deployment.apps/cert-manager condition met
+deployment.apps/cert-manager-cainjector condition met
+deployment.apps/cert-manager-webhook condition met
+exit=0
+=== pods (expect pass)
+NAME                                      READY   STATUS    RESTARTS   AGE   IP            NODE               NOMINATED NODE   READINESS GATES
+cert-manager-648697bbcf-54d4f             1/1     Running   0          19s   10.244.0.13   cm-control-plane   <none>           <none>
+cert-manager-cainjector-99bcbf977-n6hh6   1/1     Running   0          19s   10.244.0.11   cm-control-plane   <none>           <none>
+cert-manager-webhook-76d85bc84b-fl8vc     1/1     Running   0          19s   10.244.0.12   cm-control-plane   <none>           <none>
+exit=0
+=== images the pods actually run (rewritten by the Zarf agent) (expect pass)
+cert-manager-648697bbcf-54d4f  127.0.0.1:31999/jetstack/cert-manager-controller:v1.21.3-zarf-1554577349
+cert-manager-cainjector-99bcbf977-n6hh6  127.0.0.1:31999/jetstack/cert-manager-cainjector:v1.21.3-zarf-1217229965
+cert-manager-webhook-76d85bc84b-fl8vc  127.0.0.1:31999/jetstack/cert-manager-webhook:v1.21.3-zarf-1456110539
+exit=0
+=== original image annotations (expect pass)
+{"prometheus.io/path":"/metrics","prometheus.io/port":"9402","prometheus.io/scrape":"true","zarf.dev/original-image-cert-manager-controller":"quay.io/jetstack/cert-manager-controller:v1.21.3"}
+{"prometheus.io/path":"/metrics","prometheus.io/port":"9402","prometheus.io/scrape":"true","zarf.dev/original-image-cert-manager-cainjector":"quay.io/jetstack/cert-manager-cainjector:v1.21.3"}
+{"prometheus.io/path":"/metrics","prometheus.io/port":"9402","prometheus.io/scrape":"true","zarf.dev/original-image-cert-manager-webhook":"quay.io/jetstack/cert-manager-webhook:v1.21.3"}
+exit=0
+=== apply issuer and certificate
+clusterissuer.cert-manager.io/selfsigned created
+certificate.cert-manager.io/demo created
+=== certificate becomes Ready (expect pass)
+certificate.cert-manager.io/demo condition met
+exit=0
+=== certificate (expect pass)
+NAME   READY   SECRET     ISSUER       STATUS                                          AGE
+demo   True    demo-tls   selfsigned   Certificate is up to date and has not expired   1s
+exit=0
+=== issued secret exists (expect pass)
+NAME       TYPE                DATA   AGE
+demo-tls   kubernetes.io/tls   3      1s
+exit=0
+
+RESULT: every step matched its expectation
