@@ -1,0 +1,23 @@
+[90m2026-12-13 10:27:16[0m [33mWRN[0m [1mpackage signature not verified; continuing[0m [36mreason=[0mpackage was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+[90m2026-12-13 10:27:16[0m [32mINF[0m [1mpushing package to registry[0m [36mdestination=[0mghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3 [36marchitecture=[0mamd64 [36msize=[0m353.38 MBs [36mmanifestSize=[0m47.03 KBs
+[90m2026-12-13 10:27:21[0m [32mINF[0m [1mpackage publish in progress[0m [36mname=[0mghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3 [36mcomplete=[0m11.1% [36mremaining=[0m314.23 MBs
+[90m2026-12-13 10:27:26[0m [32mINF[0m [1mpackage publish in progress[0m [36mname=[0mghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3 [36mcomplete=[0m31.7% [36mremaining=[0m241.24 MBs
+[90m2026-12-13 10:27:31[0m [32mINF[0m [1mpackage publish in progress[0m [36mname=[0mghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3 [36mcomplete=[0m43.5% [36mremaining=[0m199.51 MBs
+[90m2026-12-13 10:27:36[0m [32mINF[0m [1mpackage publish in progress[0m [36mname=[0mghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3 [36mcomplete=[0m61.7% [36mremaining=[0m135.17 MBs
+[90m2026-12-13 10:27:41[0m [32mINF[0m [1mpackage publish in progress[0m [36mname=[0mghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3 [36mcomplete=[0m70.5% [36mremaining=[0m104.41 MBs
+[90m2026-12-13 10:27:46[0m [32mINF[0m [1mpackage publish in progress[0m [36mname=[0mghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3 [36mcomplete=[0m92.7% [36mremaining=[0m25.75 MBs
+[90m2026-12-13 10:27:49[0m [32mINF[0m [1mcompleted package publish[0m [36mdestination=[0mghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3 [36mduration=[0m33.4s
+publish exit=0
+[90m2026-12-13 10:28:00[0m [32mINF[0m [1mpulling package[0m [36mname=[0mghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3 [36msize=[0m353.33 MBs
+[90m2026-12-13 10:28:05[0m [32mINF[0m [1mpackage pull in progress[0m [36mname=[0mghcr.io/jay2006sawant/zarf-cert-manager-release/packages/cert-manager:v1.21.3 [36mcomplete=[0m73.8% [36mremaining=[0m92.72 MBs
+[90m2026-12-13 10:28:06[0m [32mINF[0m [1mfinished pulling package layers[0m [36mduration=[0m6.1s
+[90m2026-12-13 10:28:06[0m [33mWRN[0m [1mpackage signature not verified; continuing[0m [36mreason=[0mpackage was signed with keyless method; provide --certificate-identity + --certificate-oidc-issuer to verify: no verification material available
+[90m2026-12-13 10:28:06[0m [32mINF[0m [1mwriting package to disk[0m [36mpath=[0m/home/runner/work/zarf-cert-manager-release/zarf-cert-manager-release/pulled/zarf-package-cert-manager-amd64-v1.21.3.tar.zst
+[90m2026-12-13 10:28:07[0m [32mINF[0m [1mpackage downloaded successful[0m [36mpath=[0m/home/runner/work/zarf-cert-manager-release/zarf-cert-manager-release/pulled/zarf-package-cert-manager-amd64-v1.21.3.tar.zst
+pull exit=0
+[90m2026-12-13 10:28:07[0m [32mINF[0m [1mverifying package[0m [36msource=[0mzarf-package-cert-manager-amd64-v1.21.3.tar.zst
+Verified OK
+[90m2026-12-13 10:28:07[0m [32mINF[0m [1mchecksum verification[0m [36mstatus=[0mPASSED
+[90m2026-12-13 10:28:07[0m [32mINF[0m [1msignature verification[0m [36mstatus=[0mPASSED
+[90m2026-12-13 10:28:07[0m [32mINF[0m [1mverification complete[0m [36mstatus=[0mSUCCESS
+verify pulled package exit=0

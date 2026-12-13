@@ -1,0 +1,103 @@
+--- re-check that each tag still resolves to the verified digest
+ok quay.io/jetstack/cert-manager-controller:v1.21.3 sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc
+ok quay.io/jetstack/cert-manager-webhook:v1.21.3 sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458
+ok quay.io/jetstack/cert-manager-cainjector:v1.21.3 sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f
+ok quay.io/jetstack/cert-manager-acmesolver:v1.21.3 sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7
+ok quay.io/jetstack/cert-manager-startupapicheck:v1.21.3 sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1
+--- values.yaml
+crds:
+  enabled: true
+image:
+  digest: sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc
+webhook:
+  image:
+    digest: sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458
+cainjector:
+  image:
+    digest: sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f
+acmesolver:
+  image:
+    digest: sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7
+startupapicheck:
+  image:
+    digest: sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1
+apiVersion: zarf.dev/v1beta1
+kind: ZarfPackageConfig
+metadata:
+  name: cert-manager
+  description: cert-manager, with the chart and images verified against upstream's signatures at build time
+  version: v1.21.3
+components:
+  - name: cert-manager
+    charts:
+      - name: cert-manager
+        namespace: cert-manager
+        local:
+          path: cert-manager-v1.21.3.tgz
+        valuesFiles:
+          - path: values.yaml
+    images:
+      - name: quay.io/jetstack/cert-manager-controller:v1.21.3@sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc
+      - name: quay.io/jetstack/cert-manager-webhook:v1.21.3@sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458
+      - name: quay.io/jetstack/cert-manager-cainjector:v1.21.3@sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f
+      - name: quay.io/jetstack/cert-manager-acmesolver:v1.21.3@sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7
+      - name: quay.io/jetstack/cert-manager-startupapicheck:v1.21.3@sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1
+attachments:
+  upstream-evidence: evidence.json
+[90m2026-12-13 10:25:29[0m [32mINF[0m [1massembling package[0m [36mpath=[0mbuild/pkg
+[90m2026-12-13 10:25:29[0m [32mINF[0m [1mpackaging local Helm chart[0m [36mname=[0mcert-manager [36msource=[0mbuild/pkg/cert-manager-v1.21.3.tgz
+[90m2026-12-13 10:25:29[0m [32mINF[0m [1mfetching info for images[0m [36mcount=[0m5 [36mdestination=[0m/tmp/zarf-1343518705/images
+[90m2026-12-13 10:25:29[0m [32mINF[0m [1mpulling images[0m [36mcount=[0m5
+[90m2026-12-13 10:25:29[0m [32mINF[0m [1msaving image[0m [36mname=[0mquay.io/jetstack/cert-manager-startupapicheck:v1.21.3@sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1 [36msize=[0m51.37 MBs [36mplatforms=[0mamd64,arm/v7,arm64/v8,ppc64le,s390x [36mcount=[0m1/5
+[90m2026-12-13 10:25:30[0m [32mINF[0m [1msaving image[0m [36mname=[0mquay.io/jetstack/cert-manager-acmesolver:v1.21.3@sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7 [36msize=[0m28.47 MBs [36mplatforms=[0mamd64,arm/v7,arm64/v8,ppc64le,s390x [36mcount=[0m2/5
+[90m2026-12-13 10:25:31[0m [32mINF[0m [1msaving image[0m [36mname=[0mquay.io/jetstack/cert-manager-cainjector:v1.21.3@sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f [36msize=[0m55.48 MBs [36mplatforms=[0mamd64,arm/v7,arm64/v8,ppc64le,s390x [36mcount=[0m3/5
+[90m2026-12-13 10:25:31[0m [32mINF[0m [1msaving image[0m [36mname=[0mquay.io/jetstack/cert-manager-webhook:v1.21.3@sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458 [36msize=[0m90.56 MBs [36mplatforms=[0mamd64,arm/v7,arm64/v8,ppc64le,s390x [36mcount=[0m4/5
+[90m2026-12-13 10:25:31[0m [32mINF[0m [1msaving image[0m [36mname=[0mquay.io/jetstack/cert-manager-controller:v1.21.3@sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc [36msize=[0m114.20 MBs [36mplatforms=[0mamd64,arm/v7,arm64/v8,ppc64le,s390x [36mcount=[0m5/5
+[90m2026-12-13 10:25:32[0m [32mINF[0m [1mdone pulling images[0m [36mcount=[0m5 [36mduration=[0m3.8s
+[90m2026-12-13 10:25:32[0m [32mINF[0m [1mcomposed components successfully[0m
+[90m2026-12-13 10:25:32[0m [32mINF[0m [1mgenerating SBOM[0m
+[90m2026-12-13 10:25:32[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-startupapicheck:v1.21.3@sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1-linux-amd64 [36mcount=[0m1/25
+[90m2026-12-13 10:25:35[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-startupapicheck:v1.21.3@sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1-linux-arm-v7 [36mcount=[0m2/25
+[90m2026-12-13 10:25:37[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-startupapicheck:v1.21.3@sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1-linux-arm64-v8 [36mcount=[0m3/25
+[90m2026-12-13 10:25:39[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-startupapicheck:v1.21.3@sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1-linux-ppc64le [36mcount=[0m4/25
+[90m2026-12-13 10:25:42[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-startupapicheck:v1.21.3@sha256:1c519d4afca1413d1e4ccd78bdc756184418ab55a34569a3b3de39d32f9974e1-linux-s390x [36mcount=[0m5/25
+[90m2026-12-13 10:25:43[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-acmesolver:v1.21.3@sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7-linux-amd64 [36mcount=[0m6/25
+[90m2026-12-13 10:25:45[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-acmesolver:v1.21.3@sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7-linux-arm-v7 [36mcount=[0m7/25
+[90m2026-12-13 10:25:46[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-acmesolver:v1.21.3@sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7-linux-arm64-v8 [36mcount=[0m8/25
+[90m2026-12-13 10:25:47[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-acmesolver:v1.21.3@sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7-linux-ppc64le [36mcount=[0m9/25
+[90m2026-12-13 10:25:49[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-acmesolver:v1.21.3@sha256:c8c1225bb2fe8ab37a330b77f0d8c2ee6a41210fcb54fc07ca606ab9a022b8b7-linux-s390x [36mcount=[0m10/25
+[90m2026-12-13 10:25:50[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-cainjector:v1.21.3@sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f-linux-amd64 [36mcount=[0m11/25
+[90m2026-12-13 10:25:51[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-cainjector:v1.21.3@sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f-linux-arm-v7 [36mcount=[0m12/25
+[90m2026-12-13 10:25:53[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-cainjector:v1.21.3@sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f-linux-arm64-v8 [36mcount=[0m13/25
+[90m2026-12-13 10:25:54[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-cainjector:v1.21.3@sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f-linux-ppc64le [36mcount=[0m14/25
+[90m2026-12-13 10:25:56[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-cainjector:v1.21.3@sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f-linux-s390x [36mcount=[0m15/25
+[90m2026-12-13 10:25:57[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-webhook:v1.21.3@sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458-linux-amd64 [36mcount=[0m16/25
+[90m2026-12-13 10:26:00[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-webhook:v1.21.3@sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458-linux-arm-v7 [36mcount=[0m17/25
+[90m2026-12-13 10:26:02[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-webhook:v1.21.3@sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458-linux-arm64-v8 [36mcount=[0m18/25
+[90m2026-12-13 10:26:03[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-webhook:v1.21.3@sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458-linux-ppc64le [36mcount=[0m19/25
+[90m2026-12-13 10:26:05[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-webhook:v1.21.3@sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458-linux-s390x [36mcount=[0m20/25
+[90m2026-12-13 10:26:07[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-controller:v1.21.3@sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc-linux-amd64 [36mcount=[0m21/25
+[90m2026-12-13 10:26:09[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-controller:v1.21.3@sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc-linux-arm-v7 [36mcount=[0m22/25
+[90m2026-12-13 10:26:11[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-controller:v1.21.3@sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc-linux-arm64-v8 [36mcount=[0m23/25
+[90m2026-12-13 10:26:13[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-controller:v1.21.3@sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc-linux-ppc64le [36mcount=[0m24/25
+[90m2026-12-13 10:26:15[0m [32mINF[0m [1mcreating image SBOM[0m [36mreference=[0mquay.io/jetstack/cert-manager-controller:v1.21.3@sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc-linux-s390x [36mcount=[0m25/25
+[90m2026-12-13 10:26:18[0m [32mINF[0m [1mwriting package to disk[0m [36mpath=[0mbuild/zarf-package-cert-manager-amd64-v1.21.3.tar.zst
+[90m2026-12-13 10:26:20[0m [32mINF[0m [1msigning package via Sigstore keyless flow[0m
+
+	The sigstore service, hosted by sigstore a Series of LF Projects, LLC, is provided pursuant to the Hosted Project Tools Terms of Use, available at https://lfprojects.org/policies/hosted-project-tools-terms-of-use/.
+	Note that if your submission includes personal data associated with this signed artifact, it will be part of an immutable record.
+	This may include the email address associated with the account with which you authenticate your contractual Agreement.
+	This information will be used for signing this artifact and will be stored in public transparency logs and cannot be removed later, and is subject to the Immutable Record notice at https://lfprojects.org/policies/hosted-project-tools-immutable-records/.
+
+By typing 'y', you attest that (1) you are not submitting the personal data of any other person; and (2) you understand and agree to the statement and the Agreement terms at the URLs listed above.
+Generating ephemeral keys...
+Using payload from: /tmp/zarf-635557322/zarf.yaml
+Signing artifact...
+Wrote bundle to file /tmp/zarf-635557322/zarf.bundle.sig
+[90m2026-12-13 10:26:22[0m [32mINF[0m [1mkeyless signed package[0m [36midentity=[0mhttps://github.com/Jay2006sawant/zarf-cert-manager-release/.github/workflows/release.yml@refs/heads/main [36missuer=[0mhttps://token.actions.githubusercontent.com
+[90m2026-12-13 10:26:22[0m [32mINF[0m [1mpackage signed successfully[0m
+[90m2026-12-13 10:26:22[0m [32mINF[0m [1marchiving signed package to local directory[0m [36mdirectory=[0m./signed
+[90m2026-12-13 10:26:22[0m [32mINF[0m [1mwriting package to disk[0m [36mpath=[0msigned/zarf-package-cert-manager-amd64-v1.21.3.tar.zst
+[90m2026-12-13 10:26:22[0m [32mINF[0m [1mpackage signed successfully[0m [36mpath=[0msigned/zarf-package-cert-manager-amd64-v1.21.3.tar.zst
+total 326888
+-rw-r--r-- 1 runner runner 334729390 Dec 13 10:26 zarf-package-cert-manager-amd64-v1.21.3.tar.zst
